@@ -1,0 +1,31 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "thefoodrunner-e62e9",
+          "appId": "1:564234342172:android:77c4f2dd2139d2a0f874d9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "thefoodrunner-e62e9",
+          "configurations": {
+            "android": "1:564234342172:android:77c4f2dd2139d2a0f874d9",
+            "ios": "1:564234342172:ios:eb7ff0a92a3582d1f874d9",
+            "macos": "1:564234342172:ios:eb7ff0a92a3582d1f874d9",
+            "web": "1:564234342172:web:7aff44c6f2621cd0f874d9",
+            "windows": "1:564234342172:web:8f74bb29ef2a0d3bf874d9"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

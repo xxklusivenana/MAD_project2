@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "564234342172",
+    "firebase_url": "https://thefoodrunner-e62e9-default-rtdb.firebaseio.com",
+    "project_id": "thefoodrunner-e62e9",
+    "storage_bucket": "thefoodrunner-e62e9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564234342172:android:77c4f2dd2139d2a0f874d9",
+        "android_client_info": {
+          "package_name": "com.example.food_runner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABo7hgumCJSDhXcqYcOIzZjH1m84-JDEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

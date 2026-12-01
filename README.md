@@ -108,7 +108,7 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 - Reviews must be protected against duplicate submissions and unauthorized access; moderation and abuse prevention may require additional work.
 
 ## Team Members & Primary Work Distribution
-1. Janiya Green
+1. Janiya Green<br>
 **Primary ownership: backend, data, security, and assignment logic**
 
 - Data layer and Firestore integration
@@ -123,7 +123,7 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 **Supporting commits / pull requests:**
 - [relevant commit link]
 
-2. Iyana Halliburton
+2. Iyana Halliburton<br>
 **Primary ownership: interface, customer experience, and presentation flow**
 
 - UI design and wireframes
@@ -139,6 +139,6 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 - [relevant commit link]
 
 ## Links
-{add presentation link}
-[add demo link]
+{add presentation link}<br>
+[add demo link]<br> 
 [apk found here]
