@@ -1,0 +1,213 @@
+{
+  "defaultSpeedMph": 25,
+  "defaultTrafficMultiplier": 1.0,
+  "maxRadiusMiles": 25,
+  "scenarios": [
+    {
+      "name": "Full flow - clear nearest driver",
+      "prepMinutes": 10,
+      "promisedEtaMinutes": 45,
+      "trafficMultiplier": 1.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.7800,
+        "longitude": -84.4000
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        },
+        {
+          "driverUid": "TEST_DRIVER_B",
+          "location": {
+            "latitude": 33.8000,
+            "longitude": -84.4200
+          },
+          "capacity": 3,
+          "currentLoad": 1,
+          "isAvailable": true
+        }
+      ]
+    },
+    {
+      "name": "Nearest driver at full capacity",
+      "prepMinutes": 12,
+      "promisedEtaMinutes": 50,
+      "trafficMultiplier": 1.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.7800,
+        "longitude": -84.4000
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 3,
+          "isAvailable": true
+        },
+        {
+          "driverUid": "TEST_DRIVER_B",
+          "location": {
+            "latitude": 33.7600,
+            "longitude": -84.3950
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        }
+      ]
+    },
+    {
+      "name": "Equal distance - different loads",
+      "prepMinutes": 10,
+      "promisedEtaMinutes": 45,
+      "trafficMultiplier": 1.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.7800,
+        "longitude": -84.4000
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 2,
+          "isAvailable": true
+        },
+        {
+          "driverUid": "TEST_DRIVER_B",
+          "location": {
+            "latitude": 33.7480,
+            "longitude": -84.3860
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        }
+      ]
+    },
+    {
+      "name": "Long preparation time",
+      "prepMinutes": 60,
+      "promisedEtaMinutes": 45,
+      "trafficMultiplier": 1.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.7800,
+        "longitude": -84.4000
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        }
+      ]
+    },
+    {
+      "name": "Heavy traffic ETA",
+      "prepMinutes": 10,
+      "promisedEtaMinutes": 35,
+      "trafficMultiplier": 2.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.8000,
+        "longitude": -84.4200
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        },
+        {
+          "driverUid": "TEST_DRIVER_B",
+          "location": {
+            "latitude": 33.7600,
+            "longitude": -84.3950
+          },
+          "capacity": 3,
+          "currentLoad": 1,
+          "isAvailable": true
+        }
+      ]
+    },
+    {
+      "name": "No delivery driver found",
+      "prepMinutes": 10,
+      "promisedEtaMinutes": 45,
+      "trafficMultiplier": 1.0,
+      "restaurant": {
+        "latitude": 33.7490,
+        "longitude": -84.3880
+      },
+      "delivery": {
+        "latitude": 33.7800,
+        "longitude": -84.4000
+      },
+      "drivers": [
+        {
+          "driverUid": "TEST_DRIVER_A",
+          "location": {
+            "latitude": 33.9000,
+            "longitude": -84.8000
+          },
+          "capacity": 3,
+          "currentLoad": 0,
+          "isAvailable": true
+        },
+        {
+          "driverUid": "TEST_DRIVER_B",
+          "location": {
+            "latitude": 33.7500,
+            "longitude": -84.3900
+          },
+          "capacity": 3,
+          "currentLoad": 3,
+          "isAvailable": true
+        }
+      ]
+    }
+  ]
+}

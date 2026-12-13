@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '/screens/login_page.dart';
 import '/screens/settings.dart';
+import '/screens/order_history.dart';
 
 class AuthGate extends StatelessWidget {
   AuthGate({super.key});
@@ -60,6 +61,8 @@ class AuthGate extends StatelessWidget {
             final String status = profile['accountStatus'] ?? '';
             final String displayName =
                 profile['displayName'] ?? 'User';
+            final String restaurantId =
+                profile['restaurantID'] ?? '';
 
             // pending accounts can't access dashboard
             if (status == 'pending') {
@@ -79,6 +82,7 @@ class AuthGate extends StatelessWidget {
               return RoleDashboard(
                 role: role,
                 displayName: displayName,
+                restaurantId: restaurantId,
                 pendingRoleChange: true,
               );
             }
@@ -95,18 +99,21 @@ class AuthGate extends StatelessWidget {
                 return RoleDashboard(
                   role: role,
                   displayName: displayName,
+                  restaurantId: restaurantId,
                 );
 
               case 'driver':
                 return RoleDashboard(
                   role: role,
                   displayName: displayName,
+                  restaurantId: restaurantId,
                 );
 
               case 'restaurant':
                 return RoleDashboard(
                   role: role,
                   displayName: displayName,
+                  restaurantId: restaurantId,
                 );
 
               default:
@@ -139,12 +146,14 @@ class LoadingScreen extends StatelessWidget {
 class RoleDashboard extends StatelessWidget {
   final String role;
   final String displayName;
+  final String restaurantId;
   final bool pendingRoleChange;
 
   const RoleDashboard({
     super.key,
     required this.role,
     required this.displayName,
+    this.restaurantId = '',
     this.pendingRoleChange = false,
   });
 
@@ -170,6 +179,23 @@ class RoleDashboard extends StatelessWidget {
       appBar: AppBar(
         title: Text(dashboardTitle),
         actions: [
+          // Open order history
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'Order History',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => OrderHistoryScreen(
+                    role: role,
+                    restaurantId: restaurantId,
+                  ),
+                ),
+              );
+            },
+          ),
+
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',

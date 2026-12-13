@@ -88,3 +88,28 @@ The main Firestore data areas are:
 User creates account -> Firebase Authentication generates UID -> Flutter creates user profile in Firestore -> Account status and role are assigned.<br>
 
 Once an account type is selected during creation, it is locked in and can only be changed after admin approval. If a user wants to change their account type, they select a different role through the account settings dropdown. This creates a role-change request in Firestore and changes the account status to pending_role_change. The requested role is stored separately from the user's current role. The user's existing permissions remain tied to their current role until an administrator reviews the request.<br>
+
+## Order Status
+```mermaid
+flowchart TD
+    A([Order Placed]) --> B[Customer submits order]
+    B --> C[Restaurant accepts order]
+    C --> D[Restaurant prepares food]
+    D --> E[Food ready for pickup]
+    E --> F[Driver assignment logic selects a driver]
+    F --> G[Driver picks up order]
+    G --> H[Driver delivers order]
+    H --> I([Order Delivered])
+```
+
+## Driver WorkfLow
+```mermaid
+flowchart TD
+    A["Assignment Received<br/>Driver receives an order assignment"] --> B["Assignment Accepted<br/>Driver accepts the assignment"]
+    B --> C["Current Load Increases<br/>currentLoad + 1"]
+    C --> D["Order Picked Up<br/>Driver collects the order"]
+    D --> E["On the Way<br/>Driver begins delivery"]
+    E --> F["Order Delivered<br/>Driver marks the order as delivered"]
+    F --> G["Current Load Decreases<br/>currentLoad - 1"]
+    G --> H(["Assignment Complete"])
+```
