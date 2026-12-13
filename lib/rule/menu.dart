@@ -10,7 +10,6 @@ import '/screens/driver_dashboard.dart';
 import '/screens/payment.dart';
 import '/screens/settings.dart';
 
-
 class AppMenuBar extends StatelessWidget {
   final int currentIndex;
 
@@ -30,7 +29,7 @@ class AppMenuBar extends StatelessWidget {
     } else if (index == 2) {
       page = const CartPage();
     } else {
-      page = const PaymentPage();//Settings
+      page = const SettingsScreen();//Settings
     }
     if (currentIndex == 0) {
           Navigator.push(
