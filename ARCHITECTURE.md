@@ -85,6 +85,6 @@ The main Firestore data areas are:
 
 ## Account Registration
 
-user creates account -> firebase authentications generate UID -> cloud function stores role and accocunt status<br>
+User creates account -> Firebase Authentication generates UID -> Flutter creates user profile in Firestore -> Account status and role are assigned.<br>
 
-Once an account type is selected during creation, it is locked in and can only be changed after admin approval. Customer accounts are automatically approved, Driver and restaurant accounts remain pending. A trusted Cloud Function creates the profile, locks the selected role, and controls approval.<br>
+Once an account type is selected during creation, it is locked in and can only be changed after admin approval. If a user wants to change their account type, they select a different role through the account settings dropdown. This creates a role-change request in Firestore and changes the account status to pending_role_change. The requested role is stored separately from the user's current role. The user's existing permissions remain tied to their current role until an administrator reviews the request.<br>
