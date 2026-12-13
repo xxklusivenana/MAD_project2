@@ -32,11 +32,17 @@ class AppMenuBar extends StatelessWidget {
     } else {
       page = const PaymentPage();//Settings
     }
-
+    if (currentIndex == 0) {
+          Navigator.push(
+            context,
+        MaterialPageRoute(builder: (context) => page),
+      );
+    } else {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => page),
     );
+  }
   }
 
   @override
