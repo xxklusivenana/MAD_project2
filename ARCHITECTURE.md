@@ -82,3 +82,9 @@ The main Firestore data areas are:
 | `orders/{orderId}` | Customer order, restaurant, items, total, and status | Access should be limited to the customer and relevant restaurant/assigned driver |
 | `assignments/{assignmentId}` | Driver-to-order assignment information | Only authorized participants and trusted backend operations should access or change assignment data |
 | `reviews/{reviewId}` | Review associated with a completed order | Enforce eligibility, ownership, and one-review-per-order behavior |
+
+## Account Registration
+
+user creates account -> firebase authentications generate UID -> cloud function stores role and accocunt status<br>
+
+Once an account type is selected during creation, it is locked in and can only be changed after admin approval. Customer accounts are automatically approved, Driver and restaurant accounts remain pending. A trusted Cloud Function creates the profile, locks the selected role, and controls approval.<br>

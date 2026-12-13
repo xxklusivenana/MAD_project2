@@ -2,8 +2,152 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profileExists() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function profile() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function activeAccount() {
+      return profileExists()
+        && profile().accountStatus in [
+          'active',
+          'pending_role_change'
+        ];
+    }
+
+    function hasRole(r) {
+      return activeAccount() && profile().role == r;
+    }
+
+    function admin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function ownsRestaurant(id) {
+      return hasRole('restaurant')
+        && profile().restaurantId == id
+        && get(
+          /databases/$(database)/documents/restaurants/$(id)
+        ).data.ownerUid == request.auth.uid;
+    }
+
+    // USER ACCOUNTS
+    match /users/{uid} {
+      allow read: if
+        (signedIn() && request.auth.uid == uid)
+        || admin();
+
+      // profile creation and deletion
+      allow create, delete: if false;
+
+      // Users can only change their display name
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['displayName']);
+    }
+
+    // RESTAURANTS
+    match /restaurants/{restaurantId} {
+      allow read: if signedIn();
+
+      // Only an admin can create or delete restaurants
+      allow create, delete: if admin();
+
+      // allow restaurant owners to update
+      allow update: if admin()
+        || (
+          hasRole('restaurant')
+          && profile().restaurantId == restaurantId
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+        );
+
+      // RESTAURANT MENU
+      match /menuItems/{menuItemId} {
+        allow read: if signedIn();
+
+        allow create, update, delete: if
+          admin() || ownsRestaurant(restaurantId);
+      }
+    }
+
+    // DRIVER PROFILES
+    match /driverProfiles/{uid} {
+      allow read: if signedIn()
+        && (
+          request.auth.uid == uid
+          || admin()
+          || hasRole('restaurant')
+        );
+
+      allow create, delete: if admin();
+
+      // Drivers can update location and availability only
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && hasRole('driver')
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'location',
+            'lastUpdated',
+            'isAvailable'
+          ])
+        && request.resource.data.capacity == resource.data.capacity
+        && request.resource.data.currentLoad == resource.data.currentLoad
+        && request.resource.data.driverUid == request.auth.uid;
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (
+          resource.data.customerUid == request.auth.uid
+          || resource.data.driverUid == request.auth.uid
+          || (
+            resource.data.restaurantId is string
+            && ownsRestaurant(resource.data.restaurantId)
+          )
+          || admin()
+        );
+
+      allow create, update, delete: if false;
+    }
+
+    // DRIVER ASSIGNMENTS
+    match /assignments/{assignmentId} {
+      allow read: if signedIn()
+        && (
+          resource.data.driverUid == request.auth.uid
+          || resource.data.customerUid == request.auth.uid
+          || (
+            resource.data.restaurantId is string
+            && ownsRestaurant(resource.data.restaurantId)
+          )
+          || admin()
+        );
+
+      allow create, update, delete: if false;
+    }
+
+    // REVIEWS
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+
+      allow create, update, delete: if false;
     }
   }
 }
