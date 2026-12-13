@@ -11,6 +11,8 @@ import 'settings.dart';
 import 'food_description.dart';
 import 'payment.dart';
 import 'settings.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '/logic/fcm_service.dart';
 
 
 class FoodDescriptionPage extends StatefulWidget {
@@ -305,7 +307,7 @@ class _FoodDescriptionPageState extends State<FoodDescriptionPage> {
           ],
         ),
       ),
-      bottomNavigationBar: const AppMenuBar(currentIndex: 1),
+      bottomNavigationBar: const AppMenuBar(currentIndex: 0),
     );
   }
 }

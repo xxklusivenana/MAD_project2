@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '/firebase_options.dart';
 import 'menu_items.dart';
 import '/rule/menu.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '/logic/fcm_service.dart';
 
 
 
@@ -165,7 +167,7 @@ class _RestaurantsPageState extends State<RestaurantsPage> {
           ),
         ],
       ),
-            bottomNavigationBar: const AppMenuBar(currentIndex: 1),
+            bottomNavigationBar: const AppMenuBar(currentIndex: 0),
 
     );
   }

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '/logic/checkout_service.dart';
 import '/logic/delivery_service.dart';
 import '/rule/menu.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
+import '/logic/fcm_service.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -159,7 +160,7 @@ class _CartPageState extends State<CartPage> {
                 ),
               ],
             ),
-        bottomNavigationBar: const AppMenuBar(currentIndex: 1),
+        bottomNavigationBar: const AppMenuBar(currentIndex: 2),
 
     );
   }
