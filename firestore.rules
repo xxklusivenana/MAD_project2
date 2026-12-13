@@ -174,6 +174,8 @@ service cloud.firestore {
     // DRIVER PROFILES
     match /driverProfiles/{uid} {
 
+      // Drivers can read their own profile
+      // Restaurants and admins can also read driver profiles
       allow read: if signedIn()
         && (
           request.auth.uid == uid
@@ -181,24 +183,44 @@ service cloud.firestore {
           || hasRole('restaurant')
         );
 
+      // Admin creates and deletes driver profiles
       allow create, delete: if admin();
 
+      // Drivers can update their own settings
       allow update: if signedIn()
         && request.auth.uid == uid
         && hasRole('driver')
+
         && request.resource.data.diff(resource.data)
           .affectedKeys()
           .hasOnly([
             'location',
+            'preferredLocation',
+            'preferredRadiusMiles',
+            'capacity',
             'lastUpdated',
             'isAvailable'
           ])
+
+        // Capacity must be between 1 and 5
+        && request.resource.data.capacity is int
+        && request.resource.data.capacity >= 1
+        && request.resource.data.capacity <= 5
+
+        // Capacity cannot be lower than current active orders
         && request.resource.data.capacity
-          == resource.data.capacity
+          >= resource.data.currentLoad
+
+        // Drivers cannot change their current order count
         && request.resource.data.currentLoad
           == resource.data.currentLoad
+
+        // Drivers cannot change their UID
         && request.resource.data.driverUid
-          == request.auth.uid;
+          == request.auth.uid
+
+        // The preferred delivery radius must remain 25 miles
+        && request.resource.data.preferredRadiusMiles == 25;
     }
 
     // ORDERS

@@ -3,8 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'logic/auth_gate.dart';
-import 'logic/fcm_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'app_theme.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -26,15 +25,27 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-
-
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: AuthGate(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeMode,
+      builder: (context, currentTheme, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          themeMode: currentTheme,
+          theme: ThemeData(
+            brightness: Brightness.light,
+            colorSchemeSeed: Colors.orange,
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            colorSchemeSeed: const Color.fromARGB(255, 190, 76, 0),
+            useMaterial3: true,
+          ),
+          home: AuthGate(),
+        );
+      },
     );
   }
 }
-
-
