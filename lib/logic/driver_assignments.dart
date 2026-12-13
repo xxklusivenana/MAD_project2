@@ -276,6 +276,7 @@ class DriverAssignmentService {
       'feasibleCount': feasibleCandidates.length,
       'nearestDriverBaseline': nearestDriver,
       'selectedDriver': selectedDriver,
+      'driverUid': selectedDriver?['driverUid'],
       'assignmentMethod': 'distance_load_eta_score',
       'trafficMultiplier': trafficMultiplier,
       'driverSpeedMph': driverSpeedMph,
@@ -318,6 +319,14 @@ class DriverAssignmentService {
 
       final latestDriverRef =
           _db.collection('driverProfiles').doc(selectedDriverUid);
+      
+      // Reference to this driver's assignment folder
+      final driverAssignmentRef =
+          _db.collection('assignments').doc(selectedDriverUid);
+
+      // Reference to this specific order under the driver
+      final driverOrderRef =
+          driverAssignmentRef.collection('orders').doc(orderId);
 
       final latestDriver = await transaction.get(latestDriverRef);
 
@@ -365,7 +374,63 @@ class DriverAssignmentService {
       }
 
       // Save the assignment report
-      transaction.set(assignmentRef, result);
+      transaction.set(assignmentRef, {
+        ...result,
+        'orderId': orderId,
+        'driverUid': selectedDriverUid,
+      });
+
+      // Create or update the driver's assignment folder
+      transaction.set(
+        driverAssignmentRef,
+        {
+          'driverUid': selectedDriverUid,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+
+      // Save this order under the selected driver
+      transaction.set(driverOrderRef, {
+        'orderId': orderId,
+        'driverUid': selectedDriverUid,
+
+        // Customer information
+        'customerUid': order['customerUid'],
+        'customerName': order['customerName'] ?? 'Customer',
+        'customerEmail': order['customerEmail'] ?? '',
+        'deliveryAddress': deliveryAddress,
+        'deliveryLocation': {
+          'longitude': deliveryLon,
+          'latitude': deliveryLat,
+        },
+
+        // Restaurant information
+        'restaurantId': restaurantId,
+        'restaurantName':
+            order['restaurantName'] ?? restaurant['name'],
+
+        // Order information
+        'items': order['items'] ?? [],
+        'total': order['total'] ?? 0,
+        'prepTime': prepTime,
+        'promisedEtaMinutes': promisedEta,
+
+        // Assignment information
+        'estimatedEtaMinutes':
+            selectedDriver['estimatedEtaMinutes'],
+        'distanceToRestaurantMiles':
+            selectedDriver['distanceToRestaurantMiles'],
+        'deliveryDistanceMiles':
+            selectedDriver['deliveryDistanceMiles'],
+        'currentLoad': latestLoad + 1,
+        'capacity': latestCapacity,
+
+        // Status and timestamps
+        'status': 'driver_assigned',
+        'assignedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
       // Assign the driver to the order
       transaction.update(orderRef, {

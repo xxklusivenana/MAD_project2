@@ -62,7 +62,7 @@ class AuthGate extends StatelessWidget {
             final String displayName =
                 profile['displayName'] ?? 'User';
             final String restaurantId =
-                profile['restaurantID'] ?? '';
+                profile['restaurantId'] ?? '';
 
             // pending accounts can't access dashboard
             if (status == 'pending') {

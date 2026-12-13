@@ -176,10 +176,41 @@ class AuthService {
   }
 
   // Register a new user
-  Future<void> register(String email, String password) async {
-    await _auth.createUserWithEmailAndPassword(
+  Future<void> register({
+    required String email,
+    required String password,
+    required String displayName,
+    required String selectedRole,
+    String? restaurantId,
+  }) async {
+    // Create Firebase Authentication account
+    final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+
+    final user = credential.user;
+
+    if (user == null) {
+      throw Exception('Account creation failed.');
+    }
+
+    // Create the matching Firestore user profile
+    final Map<String, dynamic> profileData = {
+      'displayName': displayName.trim(),
+      'email': user.email,
+      'role': selectedRole,
+      'createdAt': FieldValue.serverTimestamp(),
+      'accountStatus': 'active',
+    };
+
+    // Link the account to a restaurant, if applicable
+    if (selectedRole == 'restaurant' &&
+        restaurantId != null &&
+        restaurantId.trim().isNotEmpty) {
+      profileData['restaurantID'] = restaurantId.trim();
+    }
+
+    await _firestore.collection('users').doc(user.uid).set(profileData);
   }
 }

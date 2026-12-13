@@ -277,7 +277,7 @@ service cloud.firestore {
           // Assignment must be created in the same transaction
           && getAfter(
             /databases/$(database)/documents/assignments/$(request.resource.data.lastAssignedOrderId)
-          ).data.selectedDriver.driverUid == uid
+          ).data.driverUid == uid
 
           // The assignment must belong to this restaurant
           && ownsRestaurant(
@@ -575,72 +575,88 @@ service cloud.firestore {
     // DRIVER ASSIGNMENTS
     match /assignments/{assignmentId} {
 
-      // Only the customer, assigned driver, restaurant owner, or admin can read an assignment.
+      // Only the customer, assigned driver, restaurant owner, or admin can read an assignment
       allow read: if signedIn()
         && resource.data.orderId == assignmentId
         && exists(
-          /databases/$(database)/documents/orders/$(assignmentId)
+          /databases/$(database)/documents/orders/$(resource.data.orderId)
         )
         && (
           get(
-            /databases/$(database)/documents/orders/$(assignmentId)
+            /databases/$(database)/documents/orders/$(resource.data.orderId)
           ).data.customerUid == request.auth.uid
 
-          || get(
-            /databases/$(database)/documents/orders/$(assignmentId)
-          ).data.driverUid == request.auth.uid
+          || resource.data.driverUid == request.auth.uid
 
-          || ownsRestaurant(resource.data.restaurantId)
+          || ownsRestaurant(
+            get(
+              /databases/$(database)/documents/orders/$(resource.data.orderId)
+            ).data.restaurantId
+          )
 
           || admin()
         );
 
-      // Restaurant creates or updates an assignment
-      allow create, update: if signedIn()
+      // Restaurant owner creates an assignment
+      allow create: if signedIn()
         && request.resource.data.orderId == assignmentId
-        && request.resource.data.restaurantId is string
-        && ownsRestaurant(request.resource.data.restaurantId)
+        && request.resource.data.driverUid is string
+
+        // The order must already exist
+        && exists(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        )
+
+        // The restaurant owner must own the restaurant on the order
+        && ownsRestaurant(
+          get(
+            /databases/$(database)/documents/orders/$(assignmentId)
+          ).data.restaurantId
+        )
+
+        // The driver profile must exist
+        && exists(
+          /databases/$(database)/documents/driverProfiles/$(request.resource.data.driverUid)
+        )
+
+        // Verify the order is assigned to this driver after the transaction
+        && getAfter(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        ).data.driverUid == request.resource.data.driverUid
+
+        && getAfter(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        ).data.status == 'driver_assigned';
+
+      // Restaurant owner can update an existing assignment
+      allow update: if signedIn()
+        && resource.data.orderId == assignmentId
+        && request.resource.data.orderId == assignmentId
+        && request.resource.data.driverUid is string
 
         && exists(
           /databases/$(database)/documents/orders/$(assignmentId)
         )
 
-        && get(
+        && ownsRestaurant(
+          get(
+            /databases/$(database)/documents/orders/$(assignmentId)
+          ).data.restaurantId
+        )
+
+        && exists(
+          /databases/$(database)/documents/driverProfiles/$(request.resource.data.driverUid)
+        )
+
+        && getAfter(
           /databases/$(database)/documents/orders/$(assignmentId)
-        ).data.restaurantId == request.resource.data.restaurantId
+        ).data.driverUid == request.resource.data.driverUid
 
-        && (
-          // No driver was available.
-          (
-            request.resource.data.selectedDriver == null
+        && getAfter(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        ).data.status == 'driver_assigned';
 
-            && getAfter(
-              /databases/$(database)/documents/orders/$(assignmentId)
-            ).data.driverUid == null
-
-            && getAfter(
-              /databases/$(database)/documents/orders/$(assignmentId)
-            ).data.status in ['accepted', 'ready']
-          )
-
-          ||
-
-          // A driver was selected and assigned
-          (
-            request.resource.data.selectedDriver is map
-            && request.resource.data.selectedDriver.driverUid is string
-
-            && getAfter(
-              /databases/$(database)/documents/orders/$(assignmentId)
-            ).data.driverUid
-              == request.resource.data.selectedDriver.driverUid
-
-            && getAfter(
-              /databases/$(database)/documents/orders/$(assignmentId)
-            ).data.status == 'driver_assigned'
-          )
-        );
-
+      // Assignments can't be deleted
       allow delete: if false;
     }
 
