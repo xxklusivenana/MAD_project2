@@ -121,7 +121,13 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 - Unit tests and backend validation
 
 **Supporting commits / pull requests:**
-- [relevant commit link]
+- https://github.com/xxklusivenana/MAD_project2/commit/691d202d42d57020c79859dcba122d19fef3a39a - [add flutter app base code, readme, and empty .md files to add on]
+- https://github.com/xxklusivenana/MAD_project2/commit/79d52d6c6def0a8d1f6df7be0d76c3aa10e7dfc7 - [added firebase, configured variables in database, created .dm for collections, edited architecture.md]
+- https://github.com/xxklusivenana/MAD_project2/commit/740de402ec5201744a3abc015da1d69e49984e15 - [added cloud functions, updated firestore rules]
+- https://github.com/xxklusivenana/MAD_project2/commit/f948497c6e6e0c4e499089b523d31e69b4c0abdc - [updated authentication logic, account creation, and did backend testing]
+- https://github.com/xxklusivenana/MAD_project2/commit/e958b94a1193e19579cd65cecdb4ec42833af97d - [merge and updater auth_gate, auth, and login_page]
+- https://github.com/xxklusivenana/MAD_project2/commit/87a46b8d7cd2d0034f04c49b80e517646d055577 - [finished setting page, added global app theme, update firestore rules and main.dart, added testing screenshots]
+- https://github.com/xxklusivenana/MAD_project2/commit/fdefe823a19cebb690ee82bc5c864bfcb76bf62d - [added ai driver logic, assignments and location, order history screen, and live order status implementation. updated firestore rules, checkout_service, and added driver assignment scanarios]
 
 2. Iyana Halliburton<br>
 **Primary ownership: interface, customer experience, and presentation flow**
