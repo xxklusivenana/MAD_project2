@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import '../app_theme.dart';
+import '/rule/menu.dart';
+import 'app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -687,6 +687,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           );
         },
       ),
+      bottomNavigationBar: const AppMenuBar(currentIndex: 3)
     );
   }
 }
