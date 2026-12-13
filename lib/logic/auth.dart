@@ -166,4 +166,20 @@ class AuthService {
       'displayName': displayName.trim(),
     });
   }
+
+  // Sign in an existing user
+  Future<void> signIn(String email, String password) async {
+    await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+  }
+
+  // Register a new user
+  Future<void> register(String email, String password) async {
+    await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+  }
 }
