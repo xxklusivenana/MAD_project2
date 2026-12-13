@@ -13,6 +13,10 @@ The application will have 3 viable user profiles<br>
 *   role: string
 *   email: string
 *   createdAt: timestamp
+*   accountStatus: string (active, pending, pending role change, rejected)
+<br>
+Restaurant has additional field called restaurantID: string, it will point to the Restaurant document id<br>
+
 ## Reviews
 Document ID: reviews_001<br>
 **Fields**
@@ -58,3 +62,6 @@ Document ID: JZA4kyQ7x4MH54uqfSwx<br>
     2. latitude: double
 ## Assignments
 Document ID: assignments_001<br>
+
+# Functions
+access them using: final FirebaseFunctions functions = FirebaseFunctions.instance;
