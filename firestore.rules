@@ -3,19 +3,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // AUTHENTICATION
     function signedIn() {
       return request.auth != null;
     }
 
     function profileExists() {
       return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        );
     }
 
     function profile() {
       return get(
         /databases/$(database)/documents/users/$(request.auth.uid)
       ).data;
+    }
+
+    function admin() { // set admin account permissions with user Uid
+      return signedIn()
+        && request.auth.uid in [
+          'bO5mROkcfRW7OP0EIvLtGEPEdrv2'
+        ];
     }
 
     function activeAccount() {
@@ -27,16 +37,17 @@ service cloud.firestore {
     }
 
     function hasRole(r) {
-      return activeAccount() && profile().role == r;
+      return activeAccount()
+        && profile().role == r;
     }
 
-    function admin() {
-      return signedIn() && request.auth.token.admin == true;
+    function validRole(r) {
+      return r in ['customer', 'driver', 'restaurant'];
     }
 
     function ownsRestaurant(id) {
       return hasRole('restaurant')
-        && profile().restaurantId == id
+        && profile().restaurantID == id
         && get(
           /databases/$(database)/documents/restaurants/$(id)
         ).data.ownerUid == request.auth.uid;
@@ -44,39 +55,115 @@ service cloud.firestore {
 
     // USER ACCOUNTS
     match /users/{uid} {
+
       allow read: if
         (signedIn() && request.auth.uid == uid)
         || admin();
 
-      // profile creation and deletion
-      allow create, delete: if false;
-
-      // Users can only change their display name
-      allow update: if signedIn()
+      // Users can register their own account
+      allow create: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly(['displayName']);
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'email',
+          'role',
+          'createdAt',
+          'accountStatus'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.email == request.auth.token.email
+        && validRole(request.resource.data.role)
+        && request.resource.data.accountStatus == 'active'
+        && request.resource.data.createdAt == request.time;
+
+      // Users can only change their display name or submit a role-change request
+      allow update: if (
+
+        // Update display name only
+        (
+          signedIn()
+          && request.auth.uid == uid
+          && activeAccount()
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['displayName'])
+          && request.resource.data.displayName is string
+        )
+
+        ||
+
+        // Submit role-change request
+        (
+          signedIn()
+          && request.auth.uid == uid
+          && resource.data.accountStatus == 'active'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'requestedRole',
+              'accountStatus'
+            ])
+          && validRole(request.resource.data.requestedRole)
+          && request.resource.data.requestedRole
+            != resource.data.role
+          && request.resource.data.accountStatus
+            == 'pending_role_change'
+        )
+
+        ||
+
+        // Administrator approves or rejects role request
+        (
+          admin()
+          && resource.data.accountStatus
+            == 'pending_role_change'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'role',
+              'requestedRole',
+              'accountStatus',
+              'restaurantID'
+            ])
+          && (
+            (
+              request.resource.data.accountStatus == 'active'
+              && request.resource.data.role
+                == resource.data.requestedRole
+              && !request.resource.data.keys()
+                .hasAny(['requestedRole'])
+            )
+            ||
+            (
+              request.resource.data.accountStatus == 'active'
+              && request.resource.data.role == resource.data.role
+              && !request.resource.data.keys()
+                .hasAny(['requestedRole'])
+            )
+          )
+        )
+      );
+
+      allow delete: if false;
     }
 
     // RESTAURANTS
     match /restaurants/{restaurantId} {
+
       allow read: if signedIn();
 
-      // Only an admin can create or delete restaurants
       allow create, delete: if admin();
 
-      // allow restaurant owners to update
       allow update: if admin()
         || (
-          hasRole('restaurant')
-          && profile().restaurantId == restaurantId
-          && resource.data.ownerUid == request.auth.uid
-          && request.resource.data.ownerUid == resource.data.ownerUid
+          ownsRestaurant(restaurantId)
+          && request.resource.data.ownerUid
+            == resource.data.ownerUid
         );
 
       // RESTAURANT MENU
       match /menuItems/{menuItemId} {
+
         allow read: if signedIn();
 
         allow create, update, delete: if
@@ -86,6 +173,7 @@ service cloud.firestore {
 
     // DRIVER PROFILES
     match /driverProfiles/{uid} {
+
       allow read: if signedIn()
         && (
           request.auth.uid == uid
@@ -95,7 +183,6 @@ service cloud.firestore {
 
       allow create, delete: if admin();
 
-      // Drivers can update location and availability only
       allow update: if signedIn()
         && request.auth.uid == uid
         && hasRole('driver')
@@ -106,13 +193,17 @@ service cloud.firestore {
             'lastUpdated',
             'isAvailable'
           ])
-        && request.resource.data.capacity == resource.data.capacity
-        && request.resource.data.currentLoad == resource.data.currentLoad
-        && request.resource.data.driverUid == request.auth.uid;
+        && request.resource.data.capacity
+          == resource.data.capacity
+        && request.resource.data.currentLoad
+          == resource.data.currentLoad
+        && request.resource.data.driverUid
+          == request.auth.uid;
     }
 
     // ORDERS
     match /orders/{orderId} {
+
       allow read: if signedIn()
         && (
           resource.data.customerUid == request.auth.uid
@@ -124,18 +215,28 @@ service cloud.firestore {
           || admin()
         );
 
+      // Order writes will be implemented separately.
       allow create, update, delete: if false;
     }
 
     // DRIVER ASSIGNMENTS
     match /assignments/{assignmentId} {
+
       allow read: if signedIn()
+        && exists(
+          /databases/$(database)/documents/orders/$(resource.data.orderId)
+        )
         && (
-          resource.data.driverUid == request.auth.uid
-          || resource.data.customerUid == request.auth.uid
-          || (
-            resource.data.restaurantId is string
-            && ownsRestaurant(resource.data.restaurantId)
+          get(
+            /databases/$(database)/documents/orders/$(resource.data.orderId)
+          ).data.customerUid == request.auth.uid
+          || get(
+            /databases/$(database)/documents/orders/$(resource.data.orderId)
+          ).data.driverUid == request.auth.uid
+          || ownsRestaurant(
+            get(
+              /databases/$(database)/documents/orders/$(resource.data.orderId)
+            ).data.restaurantId
           )
           || admin()
         );
@@ -145,6 +246,7 @@ service cloud.firestore {
 
     // REVIEWS
     match /reviews/{reviewId} {
+
       allow read: if signedIn();
 
       allow create, update, delete: if false;

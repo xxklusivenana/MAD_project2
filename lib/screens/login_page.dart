@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '/background/auth_service.dart';
+import '/logic/auth.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -111,13 +111,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
 
               if (_errorMessage != null)
-                const SizedBox(height: 10),
-              if (_errorMessage != null)
-                Text(
-                  _errorMessage!,
-                  style: const TextStyle(color: Colors.red),
-                ),
-                if (_errorMessage != null)
                 const SizedBox(height: 10),
               if (_errorMessage != null)
                 Text(

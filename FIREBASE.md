@@ -11,6 +11,7 @@ The application will have 3 viable user profiles<br>
 **Fields**
 *   displayName: string
 *   role: string
+*   requestedRole: string
 *   email: string
 *   createdAt: timestamp
 *   accountStatus: string (active, pending, pending role change, rejected)
@@ -47,8 +48,22 @@ Document ID: menu_001<br>
 *   isAvailable: boolean
 *   imageUrl: string
 *   price: double
+
 ## Orders
 Document ID: orders_001<br>
+**Fields**
+*   createdAt: timestamp
+*   customerUid: string
+*   deliveryAddress: map
+    1. longitude: double
+    2. latitude: double
+*   driverUid: string
+*   items: array
+*   prepTime: int64
+*   restaurantId: string
+*   status: string
+*   total: double
+*   updatedAt: timestamp
 ## Driver Profiles
 Document ID: JZA4kyQ7x4MH54uqfSwx<br>
 **Fields**
@@ -62,6 +77,5 @@ Document ID: JZA4kyQ7x4MH54uqfSwx<br>
     2. latitude: double
 ## Assignments
 Document ID: assignments_001<br>
-
-# Functions
-access them using: final FirebaseFunctions functions = FirebaseFunctions.instance;
+**Fields**
+*   orderId: string
