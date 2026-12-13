@@ -21,7 +21,7 @@ service cloud.firestore {
       ).data;
     }
 
-    function admin() { // set admin account permissions with user Uid
+    function admin() {
       return signedIn()
         && request.auth.uid in [
           'bO5mROkcfRW7OP0EIvLtGEPEdrv2'
@@ -53,6 +53,21 @@ service cloud.firestore {
         ).data.ownerUid == request.auth.uid;
     }
 
+    // Check delivery coordinates
+    function validDeliveryLocation(location) {
+      return location is map
+        && location.keys().hasOnly([
+          'longitude',
+          'latitude'
+        ])
+        && location.longitude is number
+        && location.latitude is number
+        && location.longitude >= -180
+        && location.longitude <= 180
+        && location.latitude >= -90
+        && location.latitude <= 90;
+    }
+
     // USER ACCOUNTS
     match /users/{uid} {
 
@@ -76,7 +91,6 @@ service cloud.firestore {
         && request.resource.data.accountStatus == 'active'
         && request.resource.data.createdAt == request.time;
 
-      // Users can only change their display name or submit a role-change request
       allow update: if (
 
         // Update display name only
@@ -125,18 +139,17 @@ service cloud.firestore {
               'accountStatus',
               'restaurantID'
             ])
+          && request.resource.data.accountStatus == 'active'
           && (
             (
-              request.resource.data.accountStatus == 'active'
-              && request.resource.data.role
+              request.resource.data.role
                 == resource.data.requestedRole
               && !request.resource.data.keys()
                 .hasAny(['requestedRole'])
             )
             ||
             (
-              request.resource.data.accountStatus == 'active'
-              && request.resource.data.role == resource.data.role
+              request.resource.data.role == resource.data.role
               && !request.resource.data.keys()
                 .hasAny(['requestedRole'])
             )
@@ -161,7 +174,7 @@ service cloud.firestore {
             == resource.data.ownerUid
         );
 
-      // RESTAURANT MENU
+      // MENU
       match /menuItems/{menuItemId} {
 
         allow read: if signedIn();
@@ -175,7 +188,7 @@ service cloud.firestore {
     match /driverProfiles/{uid} {
 
       // Drivers can read their own profile
-      // Restaurants and admins can also read driver profiles
+      // Restaurants and admins can read driver profiles
       allow read: if signedIn()
         && (
           request.auth.uid == uid
@@ -186,46 +199,144 @@ service cloud.firestore {
       // Admin creates and deletes driver profiles
       allow create, delete: if admin();
 
-      // Drivers can update their own settings
-      allow update: if signedIn()
-        && request.auth.uid == uid
-        && hasRole('driver')
+      allow update: if (
 
-        && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
-            'location',
-            'preferredLocation',
-            'preferredRadiusMiles',
-            'capacity',
-            'lastUpdated',
-            'isAvailable'
-          ])
+        // DRIVER UPDATES SETTINGS AND LOCATION
+        (
+          signedIn()
+          && request.auth.uid == uid
+          && hasRole('driver')
 
-        // Capacity must be between 1 and 5
-        && request.resource.data.capacity is int
-        && request.resource.data.capacity >= 1
-        && request.resource.data.capacity <= 5
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'location',
+              'preferredLocation',
+              'preferredRadiusMiles',
+              'capacity',
+              'lastUpdated',
+              'isAvailable'
+            ])
 
-        // Capacity cannot be lower than current active orders
-        && request.resource.data.capacity
-          >= resource.data.currentLoad
+          // Capacity must be between 1 and 5
+          && request.resource.data.capacity is int
+          && request.resource.data.capacity >= 1
+          && request.resource.data.capacity <= 5
 
-        // Drivers cannot change their current order count
-        && request.resource.data.currentLoad
-          == resource.data.currentLoad
+          // Capacity cannot be lower than current orders
+          && request.resource.data.capacity
+            >= resource.data.currentLoad
 
-        // Drivers cannot change their UID
-        && request.resource.data.driverUid
-          == request.auth.uid
+          // Drivers cannot change their current order count
+          && request.resource.data.currentLoad
+            == resource.data.currentLoad
 
-        // The preferred delivery radius must remain 25 miles
-        && request.resource.data.preferredRadiusMiles == 25;
+          // Drivers cannot change their UID
+          && request.resource.data.driverUid
+            == resource.data.driverUid
+
+          // Preferred radius must remain 25 miles.
+          && request.resource.data.preferredRadiusMiles == 25
+
+          // Driver location must contain valid coordinates
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasAny(['location'])
+            ||
+            validDeliveryLocation(request.resource.data.location)
+          )
+
+          && request.resource.data.lastUpdated == request.time
+        )
+
+        ||
+
+        // RESTAURANT RESERVES ONE DRIVER CAPACITY SLOT
+        (
+          signedIn()
+          && hasRole('restaurant')
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'currentLoad',
+              'lastAssignedOrderId',
+              'lastUpdated'
+            ])
+
+          && request.resource.data.currentLoad
+            == resource.data.currentLoad + 1
+
+          && request.resource.data.currentLoad
+            <= resource.data.capacity
+
+          && request.resource.data.lastAssignedOrderId is string
+          && request.resource.data.lastUpdated == request.time
+
+          // Assignment must be created in the same transaction
+          && getAfter(
+            /databases/$(database)/documents/assignments/$(request.resource.data.lastAssignedOrderId)
+          ).data.selectedDriver.driverUid == uid
+
+          // The assignment must belong to this restaurant
+          && ownsRestaurant(
+            getAfter(
+              /databases/$(database)/documents/assignments/$(request.resource.data.lastAssignedOrderId)
+            ).data.restaurantId
+          )
+
+          // The order must be assigned to this driver
+          && getAfter(
+            /databases/$(database)/documents/orders/$(request.resource.data.lastAssignedOrderId)
+          ).data.driverUid == uid
+
+          && getAfter(
+            /databases/$(database)/documents/orders/$(request.resource.data.lastAssignedOrderId)
+          ).data.status == 'driver_assigned'
+        )
+
+        ||
+
+        // DRIVER COMPLETES DELIVERY, RELEASES CAPACITY
+        (
+          signedIn()
+          && request.auth.uid == uid
+          && hasRole('driver')
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'currentLoad',
+              'lastCompletedOrderId',
+              'lastUpdated'
+            ])
+
+          // Release one capacity slot
+          && request.resource.data.currentLoad
+            == resource.data.currentLoad - 1
+
+          && request.resource.data.currentLoad >= 0
+
+          && request.resource.data.lastCompletedOrderId is string
+          && request.resource.data.lastUpdated == request.time
+
+          // corresponding order must be delivered in the same transaction.
+          && getAfter(
+            /databases/$(database)/documents/orders/$(request.resource.data.lastCompletedOrderId)
+          ).data.status == 'delivered'
+
+          && getAfter(
+            /databases/$(database)/documents/orders/$(request.resource.data.lastCompletedOrderId)
+          ).data.driverUid == uid
+        )
+      );
     }
 
     // ORDERS
     match /orders/{orderId} {
 
+      // CUSTOMER, DRIVER, RESTAURANT, OR ADMIN CAN READ
       allow read: if signedIn()
         && (
           resource.data.customerUid == request.auth.uid
@@ -237,33 +348,300 @@ service cloud.firestore {
           || admin()
         );
 
-      // Order writes will be implemented separately.
-      allow create, update, delete: if false;
+      // CUSTOMER CREATES AN ORDER
+      allow create: if signedIn()
+        && hasRole('customer')
+
+        && request.resource.data.keys().hasOnly([
+          'customerUid',
+          'customerName',
+          'customerEmail',
+          'restaurantId',
+          'restaurantName',
+          'items',
+          'total',
+          'deliveryAddress',
+          'deliveryLocation',
+          'prepTime',
+          'promisedEtaMinutes',
+          'driverUid',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+
+        && request.resource.data.customerUid == request.auth.uid
+
+        && request.resource.data.restaurantId is string
+        && exists(
+          /databases/$(database)/documents/restaurants/$(request.resource.data.restaurantId)
+        )
+
+        && request.resource.data.restaurantName is string
+
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+
+        && request.resource.data.deliveryAddress is string
+        && request.resource.data.deliveryAddress.size() > 0
+
+        && validDeliveryLocation(
+          request.resource.data.deliveryLocation
+        )
+
+        && request.resource.data.prepTime is number
+        && request.resource.data.promisedEtaMinutes is number
+
+        && (
+          !request.resource.data.keys().hasAny(['driverUid'])
+          || request.resource.data.driverUid == null
+        )
+
+        && request.resource.data.status == 'placed'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // ORDER UPDATES
+      allow update: if signedIn() && (
+
+        // CUSTOMER CANCELS AN ORDER BEFORE ACCEPTANCE
+        (
+          hasRole('customer')
+          && resource.data.customerUid == request.auth.uid
+          && resource.data.status == 'placed'
+
+          && request.resource.data.status == 'cancelled'
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'updatedAt'
+            ])
+
+          && request.resource.data.updatedAt == request.time
+        )
+
+        ||
+
+        // RESTAURANT ACCEPTS, PREPARES, OR MARKS ORDER READY
+        (
+          resource.data.restaurantId is string
+          && ownsRestaurant(resource.data.restaurantId)
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'updatedAt'
+            ])
+
+          && request.resource.data.updatedAt == request.time
+
+          && (
+            // Accept a newly placed order
+            (
+              resource.data.status == 'placed'
+              && request.resource.data.status == 'accepted'
+            )
+
+            ||
+
+            // Begin preparation after acceptance or assignment
+            (
+              resource.data.status in [
+                'accepted',
+                'driver_assigned',
+                'driver_accepted'
+              ]
+              && request.resource.data.status == 'preparing'
+            )
+
+            ||
+
+            // Mark the order ready
+            (
+              resource.data.status == 'preparing'
+              && request.resource.data.status == 'ready'
+            )
+          )
+        )
+
+        ||
+
+        // RESTAURANT ASSIGNS A DRIVER
+        (
+          resource.data.restaurantId is string
+          && ownsRestaurant(resource.data.restaurantId)
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'driverUid',
+              'status',
+              'updatedAt'
+            ])
+
+          && resource.data.driverUid == null
+          && resource.data.status in ['accepted', 'ready']
+
+          && request.resource.data.driverUid is string
+          && request.resource.data.status == 'driver_assigned'
+          && request.resource.data.updatedAt == request.time
+
+          // Assignment must be written in the same transaction
+          && getAfter(
+            /databases/$(database)/documents/assignments/$(orderId)
+          ).data.orderId == orderId
+
+          && getAfter(
+            /databases/$(database)/documents/assignments/$(orderId)
+          ).data.selectedDriver.driverUid
+            == request.resource.data.driverUid
+
+          && getAfter(
+            /databases/$(database)/documents/assignments/$(orderId)
+          ).data.restaurantId == resource.data.restaurantId
+        )
+
+        ||
+
+        // DRIVER ACCEPTS AN ASSIGNED ORDER
+        (
+          hasRole('driver')
+          && resource.data.driverUid == request.auth.uid
+          && resource.data.status == 'driver_assigned'
+
+          && request.resource.data.status == 'driver_accepted'
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'updatedAt'
+            ])
+
+          && request.resource.data.updatedAt == request.time
+        )
+
+        ||
+
+        // DRIVER PICKS UP OR UPDATES DELIVERY STATUS
+        (
+          hasRole('driver')
+          && resource.data.driverUid == request.auth.uid
+
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'updatedAt'
+            ])
+
+          && request.resource.data.updatedAt == request.time
+
+          && (
+            // Pickup only after restaurant marks order ready
+            (
+              resource.data.status == 'ready'
+              && request.resource.data.status == 'picked_up'
+            )
+
+            ||
+
+            // Driver begins travel
+            (
+              resource.data.status == 'picked_up'
+              && request.resource.data.status == 'on_the_way'
+            )
+
+            ||
+
+            // Driver completes delivery
+            (
+              resource.data.status == 'on_the_way'
+              && request.resource.data.status == 'delivered'
+            )
+          )
+        )
+      );
+
+      allow delete: if false;
     }
 
     // DRIVER ASSIGNMENTS
     match /assignments/{assignmentId} {
 
+      // Only the customer, assigned driver, restaurant owner, or admin can read an assignment.
       allow read: if signedIn()
+        && resource.data.orderId == assignmentId
         && exists(
-          /databases/$(database)/documents/orders/$(resource.data.orderId)
+          /databases/$(database)/documents/orders/$(assignmentId)
         )
         && (
           get(
-            /databases/$(database)/documents/orders/$(resource.data.orderId)
+            /databases/$(database)/documents/orders/$(assignmentId)
           ).data.customerUid == request.auth.uid
+
           || get(
-            /databases/$(database)/documents/orders/$(resource.data.orderId)
+            /databases/$(database)/documents/orders/$(assignmentId)
           ).data.driverUid == request.auth.uid
-          || ownsRestaurant(
-            get(
-              /databases/$(database)/documents/orders/$(resource.data.orderId)
-            ).data.restaurantId
-          )
+
+          || ownsRestaurant(resource.data.restaurantId)
+
           || admin()
         );
 
-      allow create, update, delete: if false;
+      // Restaurant creates or updates an assignment
+      allow create, update: if signedIn()
+        && request.resource.data.orderId == assignmentId
+        && request.resource.data.restaurantId is string
+        && ownsRestaurant(request.resource.data.restaurantId)
+
+        && exists(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        )
+
+        && get(
+          /databases/$(database)/documents/orders/$(assignmentId)
+        ).data.restaurantId == request.resource.data.restaurantId
+
+        && (
+          // No driver was available.
+          (
+            request.resource.data.selectedDriver == null
+
+            && getAfter(
+              /databases/$(database)/documents/orders/$(assignmentId)
+            ).data.driverUid == null
+
+            && getAfter(
+              /databases/$(database)/documents/orders/$(assignmentId)
+            ).data.status in ['accepted', 'ready']
+          )
+
+          ||
+
+          // A driver was selected and assigned
+          (
+            request.resource.data.selectedDriver is map
+            && request.resource.data.selectedDriver.driverUid is string
+
+            && getAfter(
+              /databases/$(database)/documents/orders/$(assignmentId)
+            ).data.driverUid
+              == request.resource.data.selectedDriver.driverUid
+
+            && getAfter(
+              /databases/$(database)/documents/orders/$(assignmentId)
+            ).data.status == 'driver_assigned'
+          )
+        );
+
+      allow delete: if false;
     }
 
     // REVIEWS

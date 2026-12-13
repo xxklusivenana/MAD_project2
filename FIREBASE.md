@@ -25,6 +25,7 @@ Document ID: reviews_001<br>
 *   customerUid: string
 *   rating: int
 *   updatedAt: timestamp
+
 ## Restaurants
 Document ID: G94PCtLO8s42gxCtNi0q<br>
 **Fields**
@@ -54,16 +55,19 @@ Document ID: orders_001<br>
 **Fields**
 *   createdAt: timestamp
 *   customerUid: string
-*   deliveryAddress: map
+*   deliveryAddress: string
+*   deliveryLocation: map
     1. longitude: double
     2. latitude: double
 *   driverUid: string
 *   items: array
 *   prepTime: int64
 *   restaurantId: string
+*   restaurantName: string
 *   status: string
 *   total: double
 *   updatedAt: timestamp
+
 ## Driver Profiles
 Document ID: JZA4kyQ7x4MH54uqfSwx<br>
 **Fields**
