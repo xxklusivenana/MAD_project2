@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '/screens/login_page.dart';
+import '/screens/settings.dart';
 
 class AuthGate extends StatelessWidget {
   AuthGate({super.key});
@@ -169,6 +170,20 @@ class RoleDashboard extends StatelessWidget {
       appBar: AppBar(
         title: Text(dashboardTitle),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+
+          // Sign out
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Sign Out',

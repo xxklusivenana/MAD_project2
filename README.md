@@ -139,6 +139,6 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 - [relevant commit link]
 
 ## Links
-{add presentation link}<br>
+Presentation: https://docs.google.com/presentation/d/1LzEUdMtJ8UzoO8Q4LOj6MlgTAPik8L45TUtzQ4sFZC8/edit?usp=sharing
 [add demo link]<br> 
 [apk found here]

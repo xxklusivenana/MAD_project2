@@ -16,7 +16,7 @@ The application will have 3 viable user profiles<br>
 *   createdAt: timestamp
 *   accountStatus: string (active, pending, pending role change, rejected)
 <br>
-Restaurant has additional field called restaurantID: string, it will point to the Restaurant document id<br>
+RestaurantOwner has additional field called restaurantId: string, it will point to the Restaurant document id<br>
 
 ## Reviews
 Document ID: reviews_001<br>
@@ -75,6 +75,10 @@ Document ID: JZA4kyQ7x4MH54uqfSwx<br>
 *   location: map
     1. longitude: double
     2. latitude: double
+*   preferedLocation: map
+    1. longitude: double
+    2. latitude: double
+*   preferredRadiusMiles: int
 ## Assignments
 Document ID: assignments_001<br>
 **Fields**
