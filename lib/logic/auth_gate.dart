@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '/screens/login_page.dart';
 import '/screens/settings.dart';
 import '/screens/order_history.dart';
+import '/screens/driver_dashboard.dart';
+import '/screens/customer_home.dart';
+import '/screens/restaurant_dashboard.dart';
 
 class AuthGate extends StatelessWidget {
   AuthGate({super.key});
@@ -15,29 +17,22 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      // Check whether someone is signed in
       stream: _auth.authStateChanges(),
       builder: (context, authSnapshot) {
         if (authSnapshot.connectionState == ConnectionState.waiting) {
           return const LoadingScreen();
         }
 
-        // If nobody is signed in, show the login page
         final user = authSnapshot.data;
 
         if (user == null) {
           return const LoginPage();
         }
 
-        // Listen for this user's Firestore profile
         return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: _firestore
-              .collection('users')
-              .doc(user.uid)
-              .snapshots(),
+          stream: _firestore.collection('users').doc(user.uid).snapshots(),
           builder: (context, profileSnapshot) {
-            if (profileSnapshot.connectionState ==
-                ConnectionState.waiting) {
+            if (profileSnapshot.connectionState == ConnectionState.waiting) {
               return const LoadingScreen();
             }
 
@@ -47,9 +42,7 @@ class AuthGate extends StatelessWidget {
               );
             }
 
-            // A profile should exist for every registered user
-            if (!profileSnapshot.hasData ||
-                !profileSnapshot.data!.exists) {
+            if (!profileSnapshot.hasData || !profileSnapshot.data!.exists) {
               return const MessageScreen(
                 message: 'Your account profile could not be found.',
               );
@@ -57,14 +50,13 @@ class AuthGate extends StatelessWidget {
 
             final profile = profileSnapshot.data!.data()!;
 
-            final String role = profile['role'] ?? '';
-            final String status = profile['accountStatus'] ?? '';
-            final String displayName =
-                profile['displayName'] ?? 'User';
-            final String restaurantId =
-                profile['restaurantID'] ?? '';
+            final String role =
+                (profile['role'] ?? '').toString().trim().toLowerCase();
+            final String status =
+                (profile['accountStatus'] ?? '').toString().trim();
+            final String displayName = profile['displayName'] ?? 'User';
+            final String restaurantId = profile['restaurantID'] ?? '';
 
-            // pending accounts can't access dashboard
             if (status == 'pending') {
               return const MessageScreen(
                 message: 'Your account is waiting for administrator approval.',
@@ -77,7 +69,6 @@ class AuthGate extends StatelessWidget {
               );
             }
 
-            // A role-change request doesn't remove user's current access
             if (status == 'pending_role_change') {
               return RoleDashboard(
                 role: role,
@@ -93,29 +84,15 @@ class AuthGate extends StatelessWidget {
               );
             }
 
-            // Send user to dashboard matching account role
             switch (role) {
               case 'customer':
-                return RoleDashboard(
-                  role: role,
-                  displayName: displayName,
-                  restaurantId: restaurantId,
-                );
-
               case 'driver':
-                return RoleDashboard(
-                  role: role,
-                  displayName: displayName,
-                  restaurantId: restaurantId,
-                );
-
               case 'restaurant':
                 return RoleDashboard(
                   role: role,
                   displayName: displayName,
                   restaurantId: restaurantId,
                 );
-
               default:
                 return const MessageScreen(
                   message: 'Your account has an invalid account type. Please contact the administrator.',
@@ -128,7 +105,6 @@ class AuthGate extends StatelessWidget {
   }
 }
 
-// Loading screen while Firebase checks user's account
 class LoadingScreen extends StatelessWidget {
   const LoadingScreen({super.key});
 
@@ -142,7 +118,6 @@ class LoadingScreen extends StatelessWidget {
   }
 }
 
-// Temporary dashboard
 class RoleDashboard extends StatelessWidget {
   final String role;
   final String displayName;
@@ -156,6 +131,16 @@ class RoleDashboard extends StatelessWidget {
     this.restaurantId = '',
     this.pendingRoleChange = false,
   });
+
+  Widget _roleScreen() {
+    if (role == 'driver') {
+      return DriverDashboardScreen();
+    }
+    if (role == 'restaurant') {
+      return RestaurantDashboardScreen();
+    }
+    return RestaurantsPage();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +164,6 @@ class RoleDashboard extends StatelessWidget {
       appBar: AppBar(
         title: Text(dashboardTitle),
         actions: [
-          // Open order history
           IconButton(
             icon: const Icon(Icons.receipt_long),
             tooltip: 'Order History',
@@ -195,7 +179,6 @@ class RoleDashboard extends StatelessWidget {
               );
             },
           ),
-
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
@@ -208,8 +191,6 @@ class RoleDashboard extends StatelessWidget {
               );
             },
           ),
-
-          // Sign out
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Sign Out',
@@ -219,33 +200,20 @@ class RoleDashboard extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Welcome, $displayName!',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+      body: Column(
+        children: [
+          if (pendingRoleChange)
+            Container(
+              width: double.infinity,
+              color: Colors.orange.shade100,
+              padding: const EdgeInsets.all(12),
+              child: const Text(
+                'Your account type change is waiting for administrator approval. You can continue using your current account.',
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
-              Text('Account type: $role'),
-              if (pendingRoleChange) ...[
-                const SizedBox(height: 16),
-                const Text(
-                  'Your account type change is waiting for administrator approval. '
-                  'You can continue using your current account.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.orange),
-                ),
-              ],
-            ],
-          ),
-        ),
+            ),
+          Expanded(child: _roleScreen()),
+        ],
       ),
     );
   }
