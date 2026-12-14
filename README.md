@@ -142,7 +142,35 @@ Visit [SETUP.md](SETUP.md) for setup & reproducible run/test instructions
 - Project documentation and demo preparation
 
 **Supporting commits / pull requests:**
-- [relevant commit link]
+- UI design and wireframes -
+](https://docs.google.com/document/d/1L288AyaAi6Yr1zYnetRi9sCXsYbzaCfvYQevI1f3Pg8/edit?usp=sharing)
+- Restaurant and menu browsing experience -
+https://github.com/xxklusivenana/MAD_project2/commit/33c6313
+https://github.com/xxklusivenana/MAD_project2/commit/b1c2f2b
+https://github.com/xxklusivenana/MAD_project2/commit/47f3b4b
+- Menu item details -
+https://github.com/xxklusivenana/MAD_project2/commit/a8e32e6
+https://github.com/xxklusivenana/MAD_project2/commit/1d66248
+- Cart and checkout experience -
+https://github.com/xxklusivenana/MAD_project2/commit/1d66248
+https://github.com/xxklusivenana/MAD_project2/commit/65335d2
+- Live order experience -
+https://github.com/xxklusivenana/MAD_project2/commit/1d66248
+https://github.com/xxklusivenana/MAD_project2/commit/2824f36
+- Restaurant and driver screens -
+https://github.com/xxklusivenana/MAD_project2/commit/7430947
+https://github.com/xxklusivenana/MAD_project2/commit/c9465ef
+https://github.com/xxklusivenana/MAD_project2/commit/9aac01f
+- Notifications and user-facing status feedback -
+https://github.com/xxklusivenana/MAD_project2/commit/324891e
+https://github.com/xxklusivenana/MAD_project2/commit/1d66248 
+- Project documentation and demo preparation - 
+https://github.com/xxklusivenana/MAD_project2/commit/8114cbf 
+https://github.com/xxklusivenana/MAD_project2/commit/568172d 
+
+
+
+
 
 ## Links
 **Presentation:** https://docs.google.com/presentation/d/1LzEUdMtJ8UzoO8Q4LOj6MlgTAPik8L45TUtzQ4sFZC8/edit?usp=sharing <br>
