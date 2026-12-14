@@ -174,5 +174,5 @@ https://github.com/xxklusivenana/MAD_project2/commit/568172d
 
 ## Links
 **Presentation:** https://docs.google.com/presentation/d/1LzEUdMtJ8UzoO8Q4LOj6MlgTAPik8L45TUtzQ4sFZC8/edit?usp=sharing <br>
-**Demo:** [add demo link]<br> 
-**Apk:** [apk found here]
+**Demo:** https://drive.google.com/drive/folders/1Ge4xRclIzV9ubjQ49Hk2FhPL0kDM0kiG?usp=sharing
+**Apk:** https://drive.google.com/drive/folders/1Ge4xRclIzV9ubjQ49Hk2FhPL0kDM0kiG?usp=sharing
