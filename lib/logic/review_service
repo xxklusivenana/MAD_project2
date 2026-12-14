@@ -1,0 +1,27 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ReviewService {
+  static Future<void> addReview(
+    String orderId,
+    String restaurantId,
+    String restaurantName,
+    int rating,
+    String comment,
+  ) async {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+
+    await FirebaseFirestore.instance.collection('reviews').doc(orderId).set({
+      'orderId': orderId,
+      'restaurantId': restaurantId,
+      'restaurantName': restaurantName,
+      'customerUid': user.uid,
+      'rating': rating,
+      'comment': comment,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+}
