@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import '/logic/review_service.dart';
+
+class ReviewPage extends StatefulWidget {
+  final String orderId;
+  final String restaurantId;
+  final String restaurantName;
+
+  const ReviewPage({
+    super.key,
+    required this.orderId,
+    required this.restaurantId,
+    required this.restaurantName,
+  });
+
+  @override
+  State<ReviewPage> createState() => _ReviewPageState();
+}
+
+class _ReviewPageState extends State<ReviewPage> {
+  int rating = 5;
+  TextEditingController commentController = TextEditingController();
+
+  Future<void> submitReview() async {
+    try {
+      await ReviewService.addReview(
+        widget.orderId,
+        widget.restaurantId,
+        widget.restaurantName,
+        rating,
+        commentController.text.trim(),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Not saved.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Review ' + widget.restaurantName)),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Rating'),
+            DropdownButton<int>(
+              value: rating,
+              items: const [
+                DropdownMenuItem(value: 1, child: Text('1 star')),
+                DropdownMenuItem(value: 2, child: Text('2 stars')),
+                DropdownMenuItem(value: 3, child: Text('3 stars')),
+                DropdownMenuItem(value: 4, child: Text('4 stars')),
+                DropdownMenuItem(value: 5, child: Text('5 stars')),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  rating = value!;
+                });
+              },
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: commentController,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Comment',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: submitReview,
+              child: const Text('Submit review'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
