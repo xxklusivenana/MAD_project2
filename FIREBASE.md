@@ -87,3 +87,4 @@ Document ID: JZA4kyQ7x4MH54uqfSwx<br>
 Document ID: assignments_001<br>
 **Fields**
 *   orderId: string
+*   driverUid: string
