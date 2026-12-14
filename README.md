@@ -174,5 +174,7 @@ https://github.com/xxklusivenana/MAD_project2/commit/568172d
 
 ## Links
 **Presentation:** https://docs.google.com/presentation/d/1LzEUdMtJ8UzoO8Q4LOj6MlgTAPik8L45TUtzQ4sFZC8/edit?usp=sharing <br>
-**Demo:** https://drive.google.com/drive/folders/1Ge4xRclIzV9ubjQ49Hk2FhPL0kDM0kiG?usp=sharing
+**Demo:** 
+- Access in drive: https://drive.google.com/file/d/1IvPALGCuoczo2QBtC6M3in_3hS7VP_1k/view?usp=sharing
+- Access in youtube: https://youtu.be/SNu0EagCey4
 **Apk:** https://drive.google.com/drive/folders/1Ge4xRclIzV9ubjQ49Hk2FhPL0kDM0kiG?usp=sharing
