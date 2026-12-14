@@ -51,7 +51,9 @@ class _CartPageState extends State<CartPage> {
       if (mounted) Navigator.pop(context);
     } on FirebaseException catch (e) {
       _showMessage(friendlyError(e));
-        } finally {
+    } catch (e) {
+      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+    } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
