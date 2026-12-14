@@ -50,21 +50,13 @@ class AuthGate extends StatelessWidget {
 
             final profile = profileSnapshot.data!.data()!;
 
-<<<<<<< HEAD
-            final String role = profile['role'] ?? '';
-            final String status = profile['accountStatus'] ?? '';
-            final String displayName =
-                profile['displayName'] ?? 'User';
-            final String restaurantId =
-                profile['restaurantId'] ?? '';
-=======
             final String role =
                 (profile['role'] ?? '').toString().trim().toLowerCase();
             final String status =
                 (profile['accountStatus'] ?? '').toString().trim();
             final String displayName = profile['displayName'] ?? 'User';
-            final String restaurantId = profile['restaurantID'] ?? '';
->>>>>>> 1d662489dca08e816e02bccba48258922ec9fff8
+            final String restaurantId = profile['restaurantId'] ?? '';
+
 
             if (status == 'pending') {
               return const MessageScreen(
